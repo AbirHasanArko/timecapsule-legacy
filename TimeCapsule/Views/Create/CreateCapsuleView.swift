@@ -88,7 +88,6 @@ public struct CreateCapsuleView: View {
                     
                     // Time Lock Section
                     timeLockSection
-                        .padding(.horizontal, 24)
                     
                     // Seal Type Picker
                     SealPickerView(selectedSeal: $viewModel.selectedSealType)
@@ -227,33 +226,40 @@ public struct CreateCapsuleView: View {
                 .font(Theme.Typography.subheadline)
                 .fontWeight(.semibold)
                 .foregroundColor(.secondary)
+                .padding(.horizontal, 24)
             
-            // Preset Pills
-            HStack(spacing: 8) {
-                ForEach(UnlockDatePreset.allCases) { preset in
-                    let isSelected = viewModel.selectedPreset == preset
-                    Button {
-                        HapticFeedback.shared.selectionChanged()
-                        viewModel.selectedPreset = preset
-                    } label: {
-                        Text(preset.rawValue)
-                            .font(Theme.Typography.caption)
-                            .fontWeight(.medium)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(isSelected ? Theme.Colors.antiqueGold : Theme.Colors.adaptiveCard)
-                            )
-                            .foregroundColor(isSelected ? .white : .primary)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .strokeBorder(isSelected ? Color.clear : Theme.Colors.adaptiveBorder, lineWidth: 1)
-                            )
+            // Horizontal Scrollable Preset Slider
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(UnlockDatePreset.allCases) { preset in
+                        let isSelected = viewModel.selectedPreset == preset
+                        Button {
+                            HapticFeedback.shared.selectionChanged()
+                            withAnimation(Theme.AnimationCurve.gestureSpring) {
+                                viewModel.selectedPreset = preset
+                            }
+                        } label: {
+                            Text(preset.rawValue)
+                                .font(Theme.Typography.caption)
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(isSelected ? Theme.Colors.antiqueGold : Theme.Colors.adaptiveCard)
+                                )
+                                .foregroundColor(isSelected ? .white : .primary)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(isSelected ? Color.clear : Theme.Colors.adaptiveBorder, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 24)
             }
             
             // Target date readout
@@ -268,6 +274,7 @@ public struct CreateCapsuleView: View {
             }
             .font(Theme.Typography.caption)
             .padding(.top, 4)
+            .padding(.horizontal, 24)
             
             // Custom Date Picker if selected
             if viewModel.selectedPreset == .custom {
@@ -280,6 +287,7 @@ public struct CreateCapsuleView: View {
                 .datePickerStyle(.compact)
                 .padding(12)
                 .cardSurface(cornerRadius: 12)
+                .padding(.horizontal, 24)
             }
         }
     }

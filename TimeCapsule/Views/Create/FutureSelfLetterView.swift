@@ -210,8 +210,10 @@ public struct FutureSelfLetterView: View {
                     } label: {
                         Text(preset.rawValue)
                             .font(Theme.Typography.caption)
-                            .fontWeight(.medium)
-                            .padding(.vertical, 8)
+                            .fontWeight(.semibold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .padding(.vertical, 10)
                             .frame(maxWidth: .infinity)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
