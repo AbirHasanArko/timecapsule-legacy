@@ -78,6 +78,17 @@ public struct TimelineItemView: View {
                         .scaledToFill()
                         .frame(height: 120)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                } else if let photoURL = capsule.photoURL {
+                    AsyncImage(url: photoURL) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 120)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } placeholder: {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                    }
                 }
                 
                 HStack {

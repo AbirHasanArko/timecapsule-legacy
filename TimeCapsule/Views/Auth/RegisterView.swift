@@ -64,6 +64,18 @@ public struct RegisterView: View {
                                 .cardSurface(cornerRadius: 12)
                         }
                         
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Confirm Password")
+                                .font(Theme.Typography.caption)
+                                .fontWeight(.semibold)
+                                .foregroundColor(.secondary)
+                            
+                            SecureField("Re-enter your password", text: $viewModel.confirmPassword)
+                                .font(Theme.Typography.subheadline)
+                                .padding(14)
+                                .cardSurface(cornerRadius: 12)
+                        }
+                        
                         if let error = viewModel.errorMessage {
                             Text(error)
                                 .font(Theme.Typography.caption)

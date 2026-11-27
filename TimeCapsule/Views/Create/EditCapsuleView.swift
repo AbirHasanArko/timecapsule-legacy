@@ -240,11 +240,11 @@ public struct EditCapsuleView: View {
                 .onChange(of: selectedPhotoItem) { _, newItem in
                     Task {
                         if let rawData = try? await newItem?.loadTransferable(type: Data.self) {
-                            if let uiImage = UIImage(data: rawData),
-                               let jpeg = uiImage.jpegData(compressionQuality: 0.8) {
-                                attachedImageData = jpeg
+                            if let compressed = ImageCompressor.shrinkToFit(rawData) {
+                                attachedImageData = compressed
+                                errorMessage = nil
                             } else {
-                                attachedImageData = rawData
+                                errorMessage = "Could not process the selected photo."
                             }
                         }
                     }

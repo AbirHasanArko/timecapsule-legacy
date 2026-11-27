@@ -54,7 +54,7 @@ public final class CreateCapsuleViewModel: ObservableObject {
     private let repository: CapsuleRepositoryProtocol
     
     public init(
-        repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared,
+        repository: CapsuleRepositoryProtocol = FirestoreCapsuleService.shared,
         promptService: PromptService = PromptService.shared
     ) {
         self.repository = repository
@@ -89,14 +89,14 @@ public final class CreateCapsuleViewModel: ObservableObject {
         guard let item = item else { return }
         do {
             if let rawData = try await item.loadTransferable(type: Data.self) {
-                if let uiImage = UIImage(data: rawData),
-                   let normalizedJPEG = uiImage.jpegData(compressionQuality: 0.8) {
-                    self.attachedImageData = normalizedJPEG
+                if let compressed = ImageCompressor.shrinkToFit(rawData) {
+                    self.attachedImageData = compressed
+                    self.errorMessage = nil
+                    HapticFeedback.shared.light()
                 } else {
-                    self.attachedImageData = rawData
+                    self.errorMessage = "Could not process the selected photo. Please try another image."
+                    HapticFeedback.shared.error()
                 }
-                self.errorMessage = nil
-                HapticFeedback.shared.light()
             }
         } catch {
             self.errorMessage = "Failed to load selected photo."

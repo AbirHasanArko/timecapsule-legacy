@@ -14,8 +14,11 @@ public struct ContentView: View {
                     viewModel: dashboardViewModel,
                     userId: user.id
                 ) {
+                    dashboardViewModel.reset()
+                    NotificationManager.shared.cancelAllNotifications()
                     authViewModel.signOut()
                 }
+                .id(user.id)
                 .transition(.asymmetric(
                     insertion: .opacity.combined(with: .scale(scale: 0.98)),
                     removal: .opacity

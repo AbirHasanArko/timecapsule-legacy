@@ -50,6 +50,10 @@ public final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
         return user
     }
     
+    public func sendPasswordReset(email: String) async throws {
+        try await Task.sleep(nanoseconds: 200_000_000)
+    }
+    
     public func signOut() throws {
         self.currentUser = nil
         UserDefaults.standard.removeObject(forKey: Self.persistedUserKey)

@@ -18,6 +18,7 @@ public protocol AuthServiceProtocol: Sendable {
     var currentUser: UserProfile? { get }
     func signIn(email: String, password: String) async throws -> UserProfile
     func signUp(email: String, password: String, displayName: String?) async throws -> UserProfile
+    func sendPasswordReset(email: String) async throws
     func signOut() throws
 }
 

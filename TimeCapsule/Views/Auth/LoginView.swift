@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Elegant authentication screen with email login, registration link, and instant guest demo mode.
+/// Production authentication screen with email/password sign-in, password reset, registration, and About sheet.
 public struct LoginView: View {
     @ObservedObject var viewModel: AuthViewModel
     @State private var isShowingRegister: Bool = false
+    @State private var isShowingAbout: Bool = false
     
     public init(viewModel: AuthViewModel) {
         self.viewModel = viewModel
@@ -67,10 +68,31 @@ public struct LoginView: View {
                                 .cardSurface(cornerRadius: 12)
                         }
                         
+                        HStack {
+                            Spacer()
+                            Button("Forgot Password?") {
+                                Task {
+                                    await viewModel.sendPasswordReset()
+                                }
+                            }
+                            .font(Theme.Typography.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(Theme.Colors.terracotta)
+                            .disabled(viewModel.isLoading)
+                        }
+                        
                         if let error = viewModel.errorMessage {
                             Text(error)
                                 .font(Theme.Typography.caption)
                                 .foregroundColor(.red)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, 4)
+                        }
+                        
+                        if let info = viewModel.infoMessage {
+                            Text(info)
+                                .font(Theme.Typography.caption)
+                                .foregroundColor(Theme.Colors.emerald)
                                 .multilineTextAlignment(.center)
                                 .padding(.top, 4)
                         }
@@ -96,23 +118,24 @@ public struct LoginView: View {
                         .disabled(viewModel.isLoading)
                         
                         Button {
+                            viewModel.errorMessage = nil
+                            viewModel.infoMessage = nil
                             isShowingRegister = true
                         } label: {
                             Text("Create an Account")
                         }
                         .tactileSecondary(cornerRadius: 14)
                         
-                        // Guest Demo Mode
                         Button {
-                            viewModel.continueAsGuest()
+                            HapticFeedback.shared.light()
+                            isShowingAbout = true
                         } label: {
-                            Text("Explore as Guest (Offline Demo)")
+                            Label("About TimeCapsule", systemImage: "info.circle")
                                 .font(Theme.Typography.caption)
                                 .fontWeight(.medium)
                                 .foregroundColor(.secondary)
-                                .underline()
                         }
-                        .padding(.top, 8)
+                        .padding(.top, 10)
                     }
                     .padding(.horizontal, 24)
                 }
@@ -121,6 +144,9 @@ public struct LoginView: View {
             .background(Theme.Colors.adaptiveBackground.ignoresSafeArea())
             .sheet(isPresented: $isShowingRegister) {
                 RegisterView(viewModel: viewModel)
+            }
+            .sheet(isPresented: $isShowingAbout) {
+                AboutView()
             }
         }
     }

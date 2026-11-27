@@ -233,6 +233,16 @@ public struct UnsealingCeremonyView: View {
                             RoundedRectangle(cornerRadius: Theme.Dimensions.cardCornerRadius, style: .continuous)
                                 .strokeBorder(Theme.Colors.adaptiveBorder, lineWidth: 1)
                         )
+                } else if let photoURL = capsule.photoURL {
+                    AsyncImage(url: photoURL) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: Theme.Dimensions.cardCornerRadius, style: .continuous))
+                    } placeholder: {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                    }
                 }
                 
                 // Letter Message in Editorial Serif

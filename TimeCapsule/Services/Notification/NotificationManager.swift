@@ -80,24 +80,16 @@ public final class NotificationManager: ObservableObject {
         await scheduleNotification(for: capsule)
     }
     
-    /// Sends a test notification after `delaySeconds` for simulator testing
-    public func sendTestNotification(delaySeconds: TimeInterval = 5) async {
-        let granted = await requestAuthorization()
-        guard granted else { return }
-        
-        let content = UNMutableNotificationContent()
-        content.title = "TimeCapsule Notification Test 🔔"
-        content.body = "This is a preview of how notifications appear when your sealed capsules unlock!"
-        content.sound = .default
-        
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, delaySeconds), repeats: false)
-        let request = UNNotificationRequest(
-            identifier: "test_notification_\(UUID().uuidString)",
-            content: content,
-            trigger: trigger
-        )
-        
-        try? await UNUserNotificationCenter.current().add(request)
+    /// Cancels all pending unlock notifications (used when signing out)
+    public func cancelAllNotifications() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+    
+    /// Re-schedules unlock notifications for all future unopened capsules synced from Cloud Firestore
+    public func reconcileNotifications(for capsules: [Capsule]) async {
+        for capsule in capsules where !capsule.isOpened && capsule.unlockDate > Date() {
+            await scheduleNotification(for: capsule)
+        }
     }
     
     private func notificationIdentifier(for capsuleId: String) -> String {

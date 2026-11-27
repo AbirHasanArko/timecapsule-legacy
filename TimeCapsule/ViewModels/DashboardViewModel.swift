@@ -29,7 +29,7 @@ public final class DashboardViewModel: ObservableObject {
     public let repository: CapsuleRepositoryProtocol
     private var timerCancellable: AnyCancellable?
     
-    public init(repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared) {
+    public init(repository: CapsuleRepositoryProtocol = FirestoreCapsuleService.shared) {
         self.repository = repository
         startTimer()
     }
@@ -56,12 +56,25 @@ public final class DashboardViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            self.capsules = try await repository.fetchCapsules(for: userId)
+            let fetched = try await repository.fetchCapsules(for: userId)
+            self.capsules = fetched
+            await NotificationManager.shared.reconcileNotifications(for: fetched)
         } catch {
             self.errorMessage = error.localizedDescription
         }
         
         isLoading = false
+    }
+    
+    /// Clears all in-memory state when signing out or switching accounts
+    public func reset() {
+        capsules = []
+        selectedFilter = .unopened
+        selectedCategoryId = nil
+        searchQuery = ""
+        errorMessage = nil
+        isLoading = false
+        isTimerPaused = false
     }
     
     public var filteredCapsules: [Capsule] {

@@ -12,7 +12,7 @@ public struct CreateCapsuleView: View {
     @FocusState private var isMessageFocused: Bool
     
     public init(
-        repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared,
+        repository: CapsuleRepositoryProtocol = FirestoreCapsuleService.shared,
         userId: String,
         onSaved: @escaping () -> Void
     ) {
@@ -168,23 +168,32 @@ public struct CreateCapsuleView: View {
                 .foregroundColor(.secondary)
             
             if let imageData = viewModel.attachedImageData, let uiImage = UIImage(data: imageData) {
-                ZStack(alignment: .topTrailing) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 180)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    
-                    Button {
-                        viewModel.removeAttachedPhoto()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(.white)
-                            .shadow(radius: 4)
-                            .padding(10)
+                VStack(alignment: .leading, spacing: 6) {
+                    ZStack(alignment: .topTrailing) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 180)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        
+                        Button {
+                            viewModel.removeAttachedPhoto()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 24))
+                                .foregroundColor(.white)
+                                .shadow(radius: 4)
+                                .padding(10)
+                        }
                     }
+                    
+                    Label(
+                        "Optimized for Cloud Vault · \(ImageCompressor.formattedSize(imageData.count))",
+                        systemImage: "checkmark.shield"
+                    )
+                    .font(Theme.Typography.caption)
+                    .foregroundColor(.secondary)
                 }
             } else {
                 PhotosPicker(

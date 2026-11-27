@@ -13,7 +13,7 @@ public struct FutureSelfLetterView: View {
     
     public init(
         userId: String,
-        repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared,
+        repository: CapsuleRepositoryProtocol = FirestoreCapsuleService.shared,
         onSaved: @escaping () -> Void
     ) {
         self.userId = userId

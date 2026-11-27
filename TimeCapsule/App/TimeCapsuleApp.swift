@@ -3,18 +3,6 @@ import UserNotifications
 
 #if canImport(FirebaseCore)
 import FirebaseCore
-
-class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
-    ) -> Bool {
-        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
-            FirebaseApp.configure()
-        }
-        return true
-    }
-}
 #endif
 
 /// Notification delegate ensuring foreground presentation of unlock alerts.
@@ -33,11 +21,15 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 @main
 @MainActor
 struct TimeCapsuleApp: App {
-    #if canImport(FirebaseCore)
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    #endif
-    
     init() {
+        // Configure Firebase BEFORE SwiftUI initializes AuthViewModel / DashboardViewModel
+        #if canImport(FirebaseCore)
+        if FirebaseApp.app() == nil,
+           Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+        }
+        #endif
+        
         // Pre-warm haptic generators
         HapticFeedback.shared.prepare()
         

@@ -45,6 +45,13 @@
 		DB4B38F5EE314C2CA9FAA421 /* categories.json in Resources */ = {isa = PBXBuildFile; fileRef = C4BB1A7C7C1A4C5BB9FF4B7C /* categories.json */; };
 		6DCB646362F14A20B20CB99B /* prompts.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E99EFE71C76465C8A57CDA6 /* prompts.json */; };
 		02464C4C335E4CF7A01A8575 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF3E28E1B5D644E78235FACC /* Assets.xcassets */; };
+		B1B2C3D4E5F6470189012301 /* ImageCompressor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6470189012301 /* ImageCompressor.swift */; };
+		B1B2C3D4E5F6470189012302 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6470189012302 /* AboutView.swift */; };
+		B1B2C3D4E5F6470189012303 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6470189012303 /* GoogleService-Info.plist */; };
+		B1B2C3D4E5F6470189012310 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = D1B2C3D4E5F6470189012310 /* FirebaseCore */; };
+		B1B2C3D4E5F6470189012311 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = D1B2C3D4E5F6470189012311 /* FirebaseAuth */; };
+		B1B2C3D4E5F6470189012312 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D1B2C3D4E5F6470189012312 /* FirebaseFirestore */; };
+		B1B2C3D4E5F6470189012313 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = D1B2C3D4E5F6470189012313 /* FirebaseStorage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -87,6 +94,9 @@
 		C4BB1A7C7C1A4C5BB9FF4B7C /* categories.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "TimeCapsule/Resources/SeedData/categories.json"; sourceTree = "<group>"; };
 		6E99EFE71C76465C8A57CDA6 /* prompts.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "TimeCapsule/Resources/SeedData/prompts.json"; sourceTree = "<group>"; };
 		FF3E28E1B5D644E78235FACC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "TimeCapsule/Resources/Assets.xcassets"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6470189012301 /* ImageCompressor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeCapsule/Services/Media/ImageCompressor.swift"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6470189012302 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeCapsule/Views/About/AboutView.swift"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6470189012303 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TimeCapsule/Resources/GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,6 +104,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B1B2C3D4E5F6470189012310 /* FirebaseCore in Frameworks */,
+				B1B2C3D4E5F6470189012311 /* FirebaseAuth in Frameworks */,
+				B1B2C3D4E5F6470189012312 /* FirebaseFirestore in Frameworks */,
+				B1B2C3D4E5F6470189012313 /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,6 +155,9 @@
 				C4BB1A7C7C1A4C5BB9FF4B7C /* categories.json */,
 				6E99EFE71C76465C8A57CDA6 /* prompts.json */,
 				FF3E28E1B5D644E78235FACC /* Assets.xcassets */,
+				A1B2C3D4E5F6470189012301 /* ImageCompressor.swift */,
+				A1B2C3D4E5F6470189012302 /* AboutView.swift */,
+				A1B2C3D4E5F6470189012303 /* GoogleService-Info.plist */,
 				9381B594822948B9A0B0849D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -169,6 +186,12 @@
 			dependencies = (
 			);
 			name = TimeCapsule;
+			packageProductDependencies = (
+				D1B2C3D4E5F6470189012310 /* FirebaseCore */,
+				D1B2C3D4E5F6470189012311 /* FirebaseAuth */,
+				D1B2C3D4E5F6470189012312 /* FirebaseFirestore */,
+				D1B2C3D4E5F6470189012313 /* FirebaseStorage */,
+			);
 			productName = TimeCapsule;
 			productReference = 0F6EA28923E1435FBD36CAD4 /* TimeCapsule.app */;
 			productType = "com.apple.product-type.application";
@@ -191,6 +214,9 @@
 				Base,
 			);
 			mainGroup = F0D1549D966346B9898183DB;
+			packageReferences = (
+				C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			productRefGroup = 9381B594822948B9A0B0849D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -208,6 +234,7 @@
 				DB4B38F5EE314C2CA9FAA421 /* categories.json in Resources */,
 				6DCB646362F14A20B20CB99B /* prompts.json in Resources */,
 				02464C4C335E4CF7A01A8575 /* Assets.xcassets in Resources */,
+				B1B2C3D4E5F6470189012303 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,6 +280,8 @@
 				56C3C4CD871040AB86B80DAD /* CountdownBadgeView.swift in Sources */,
 				1D063B382243413EAEC1EB19 /* TimelineItemView.swift in Sources */,
 				A6DD85F8E9F2481E93AD44B8 /* TimelineView.swift in Sources */,
+				B1B2C3D4E5F6470189012301 /* ImageCompressor.swift in Sources */,
+				B1B2C3D4E5F6470189012302 /* AboutView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -291,7 +320,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGNING_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TimeCapsule/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -315,7 +344,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGNING_REQUIRED = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TimeCapsule/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -353,6 +382,40 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D1B2C3D4E5F6470189012310 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		D1B2C3D4E5F6470189012311 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		D1B2C3D4E5F6470189012312 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		D1B2C3D4E5F6470189012313 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1B2C3D4E5F6470189012300 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5AAF62C993C7457787569D9C /* Project object */;
 }

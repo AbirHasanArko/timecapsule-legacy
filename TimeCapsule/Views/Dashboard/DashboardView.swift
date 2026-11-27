@@ -9,6 +9,7 @@ public struct DashboardView: View {
     @State private var isShowingCreateSheet: Bool = false
     @State private var isShowingFutureSelfLetter: Bool = false
     @State private var isShowingTimeline: Bool = false
+    @State private var isShowingAbout: Bool = false
     @State private var editingCapsule: Capsule? = nil
     
     public init(
@@ -71,11 +72,9 @@ public struct DashboardView: View {
                             }
                             
                             Button {
-                                Task {
-                                    await NotificationManager.shared.sendTestNotification(delaySeconds: 5)
-                                }
+                                isShowingAbout = true
                             } label: {
-                                Label("Test Notification (5s)", systemImage: "bell.badge")
+                                Label("About TimeCapsule", systemImage: "info.circle")
                             }
                             
                             Divider()
@@ -115,6 +114,19 @@ public struct DashboardView: View {
             }
             .sheet(isPresented: $isShowingTimeline) {
                 TimelineView(capsules: viewModel.capsules.filter { $0.isOpened })
+            }
+            .sheet(isPresented: $isShowingAbout) {
+                AboutView()
+            }
+            .alert("Sync Notice", isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {
+                    viewModel.errorMessage = nil
+                }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
             }
             .sheet(item: $editingCapsule) { capsuleToEdit in
                 EditCapsuleView(capsule: capsuleToEdit) { updated in
