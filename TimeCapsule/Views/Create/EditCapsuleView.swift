@@ -21,6 +21,7 @@ public struct EditCapsuleView: View {
     @State private var isSaving: Bool = false
     
     private let categories: [CapsuleCategory]
+    private let minimumUnlockDate: Date
     private let timer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
     
     public init(
@@ -30,6 +31,7 @@ public struct EditCapsuleView: View {
     ) {
         self.originalCapsule = capsule
         self.categories = categories
+        self.minimumUnlockDate = min(capsule.unlockDate, Date())
         self.onSaved = onSaved
         
         self._title = State(initialValue: capsule.title)
@@ -101,7 +103,7 @@ public struct EditCapsuleView: View {
                         DatePicker(
                             "Unlock Date",
                             selection: $unlockDate,
-                            in: Date()...,
+                            in: minimumUnlockDate...,
                             displayedComponents: [.date, .hourAndMinute]
                         )
                         .datePickerStyle(.compact)
@@ -237,8 +239,13 @@ public struct EditCapsuleView: View {
                 }
                 .onChange(of: selectedPhotoItem) { _, newItem in
                     Task {
-                        if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                            attachedImageData = data
+                        if let rawData = try? await newItem?.loadTransferable(type: Data.self) {
+                            if let uiImage = UIImage(data: rawData),
+                               let jpeg = uiImage.jpegData(compressionQuality: 0.8) {
+                                attachedImageData = jpeg
+                            } else {
+                                attachedImageData = rawData
+                            }
                         }
                     }
                 }

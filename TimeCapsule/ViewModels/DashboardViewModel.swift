@@ -2,10 +2,10 @@ import SwiftUI
 import Combine
 
 public enum CapsuleFilter: String, CaseIterable, Identifiable {
-    case all = "All"
+    case unopened = "Unopened"
     case ready = "Ready to Open"
     case locked = "Locked"
-    case opened = "Unsealed"
+    case archive = "Archive"
     
     public var id: String { rawValue }
 }
@@ -14,7 +14,7 @@ public enum CapsuleFilter: String, CaseIterable, Identifiable {
 @MainActor
 public final class DashboardViewModel: ObservableObject {
     @Published public var capsules: [Capsule] = []
-    @Published public var selectedFilter: CapsuleFilter = .all
+    @Published public var selectedFilter: CapsuleFilter = .unopened
     @Published public var selectedCategoryId: String? = nil
     @Published public var searchQuery: String = ""
     @Published public var isLoading: Bool = false
@@ -23,10 +23,13 @@ public final class DashboardViewModel: ObservableObject {
     /// Reference date updated once per second to drive non-jittering countdowns
     @Published public var referenceDate: Date = Date()
     
-    private let repository: CapsuleRepositoryProtocol
+    /// Pauses 1Hz countdown ticks while modal creation/edit sheets are open
+    public var isTimerPaused: Bool = false
+    
+    public let repository: CapsuleRepositoryProtocol
     private var timerCancellable: AnyCancellable?
     
-    public init(repository: CapsuleRepositoryProtocol = MockCapsuleRepository()) {
+    public init(repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared) {
         self.repository = repository
         startTimer()
     }
@@ -39,8 +42,13 @@ public final class DashboardViewModel: ObservableObject {
         timerCancellable = Timer.publish(every: 1.0, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] newDate in
-                self?.referenceDate = newDate
+                guard let self, !self.isTimerPaused else { return }
+                self.referenceDate = newDate
             }
+    }
+    
+    public func capsule(withId id: String) -> Capsule? {
+        capsules.first { $0.id == id }
     }
     
     public func loadCapsules(for userId: String) async {
@@ -76,16 +84,20 @@ public final class DashboardViewModel: ObservableObject {
             // Filter by lock status
             let status = capsule.status(at: referenceDate)
             switch selectedFilter {
-            case .all:
-                return true
+            case .unopened:
+                return !status.isOpened
             case .ready:
                 return status.isReadyToOpen
             case .locked:
                 return status.isLocked
-            case .opened:
+            case .archive:
                 return status.isOpened
             }
         }
+    }
+    
+    public var unopenedCount: Int {
+        capsules.filter { !$0.status(at: referenceDate).isOpened }.count
     }
     
     public var readyCount: Int {

@@ -4,7 +4,7 @@ import UIKit
 
 /// Full-screen capsule creation studio adhering to Apple Design and high craft standards.
 public struct CreateCapsuleView: View {
-    @ObservedObject var viewModel: CreateCapsuleViewModel
+    @StateObject private var viewModel: CreateCapsuleViewModel
     let userId: String
     let onSaved: () -> Void
     
@@ -12,11 +12,11 @@ public struct CreateCapsuleView: View {
     @FocusState private var isMessageFocused: Bool
     
     public init(
-        viewModel: CreateCapsuleViewModel,
+        repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared,
         userId: String,
         onSaved: @escaping () -> Void
     ) {
-        self.viewModel = viewModel
+        self._viewModel = StateObject(wrappedValue: CreateCapsuleViewModel(repository: repository))
         self.userId = userId
         self.onSaved = onSaved
     }
@@ -265,7 +265,7 @@ public struct CreateCapsuleView: View {
                 DatePicker(
                     "Select Exact Unlock Date",
                     selection: $viewModel.customDate,
-                    in: Date()...,
+                    in: viewModel.minimumUnlockDate...,
                     displayedComponents: [.date, .hourAndMinute]
                 )
                 .datePickerStyle(.compact)

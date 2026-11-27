@@ -13,15 +13,17 @@ public struct FutureSelfLetterView: View {
     
     public init(
         userId: String,
-        repository: CapsuleRepositoryProtocol = MockCapsuleRepository(),
+        repository: CapsuleRepositoryProtocol = MockCapsuleRepository.shared,
         onSaved: @escaping () -> Void
     ) {
         self.userId = userId
         self.onSaved = onSaved
-        let vm = CreateCapsuleViewModel(repository: repository)
-        vm.selectedCategoryId = "future_self"
-        vm.selectedSealType = .waxSeal
-        self._viewModel = StateObject(wrappedValue: vm)
+        self._viewModel = StateObject(wrappedValue: {
+            let vm = CreateCapsuleViewModel(repository: repository)
+            vm.selectedCategoryId = "future_self"
+            vm.selectedSealType = .waxSeal
+            return vm
+        }())
     }
     
     public var body: some View {

@@ -18,31 +18,50 @@ public struct UnsealingCeremonyView: View {
     }
     
     public var body: some View {
-        ZStack {
-            Theme.Colors.adaptiveBackground
-                .ignoresSafeArea()
-            
-            if isUnsealed {
-                // Revealed Capsule Content
-                revealedLetterView
-                    .transition(.asymmetric(
-                        insertion: .opacity.combined(with: .scale(scale: 0.96)),
-                        removal: .opacity
-                    ))
-            } else {
-                // Unsealing Ceremony Interaction
-                ceremonyVaultView
-                    .transition(.opacity)
-            }
-        }
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Done") {
-                    dismiss()
+        NavigationStack {
+            ZStack {
+                Theme.Colors.adaptiveBackground
+                    .ignoresSafeArea()
+                
+                if isUnsealed {
+                    // Revealed Capsule Content
+                    revealedLetterView
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.96)),
+                            removal: .opacity
+                        ))
+                } else {
+                    // Unsealing Ceremony Interaction
+                    ceremonyVaultView
+                        .transition(.opacity)
                 }
-                .font(Theme.Typography.headline)
-                .foregroundColor(Theme.Colors.terracotta)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text(isUnsealed ? "Back" : "Close")
+                                .font(Theme.Typography.subheadline)
+                                .fontWeight(.semibold)
+                        }
+                        .foregroundColor(.primary)
+                    }
+                }
+                
+                if isUnsealed {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") {
+                            dismiss()
+                        }
+                        .font(Theme.Typography.headline)
+                        .foregroundColor(Theme.Colors.terracotta)
+                    }
+                }
             }
         }
     }
@@ -230,15 +249,24 @@ public struct UnsealingCeremonyView: View {
                             .strokeBorder(Theme.Colors.adaptiveBorder, lineWidth: 1)
                     )
                 
-                // Reflection Footer
-                VStack(alignment: .center, spacing: 10) {
-                    Text("This memory is now permanently archived in your Timeline.")
+                // Reflection Footer & Return Action
+                VStack(alignment: .center, spacing: 16) {
+                    Text("This memory is now permanently archived in your Archive & Timeline.")
                         .font(Theme.Typography.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                    
+                    Button {
+                        HapticFeedback.shared.light()
+                        dismiss()
+                    } label: {
+                        Label("Done & Return to Vault", systemImage: "archivebox.fill")
+                    }
+                    .tactilePrimary()
                 }
                 .padding(.top, 16)
+                .padding(.bottom, 24)
             }
             .padding(24)
         }

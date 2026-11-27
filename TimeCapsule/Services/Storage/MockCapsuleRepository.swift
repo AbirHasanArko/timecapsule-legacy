@@ -1,12 +1,29 @@
 import Foundation
 
-/// Thread-safe in-memory mock repository for local previews, tests, and demo mode.
+/// Thread-safe local repository with optional JSON disk persistence for offline mode, previews, and tests.
 public actor MockCapsuleRepository: CapsuleRepositoryProtocol {
-    private var capsules: [Capsule] = []
+    /// Shared persistent repository instance used across all app ViewModels.
+    public static let shared = MockCapsuleRepository(preloaded: true, persistToDisk: true)
     
-    public init(preloaded: Bool = true) {
-        if preloaded {
-            self.capsules = MockCapsuleRepository.sampleData()
+    private var capsules: [Capsule] = []
+    private let storageURL: URL?
+    
+    public init(preloaded: Bool = true, persistToDisk: Bool = false) {
+        if persistToDisk {
+            let fileURL = Self.defaultStorageURL()
+            self.storageURL = fileURL
+            if let loaded = Self.loadFromDisk(at: fileURL) {
+                self.capsules = loaded
+            } else if preloaded {
+                let seed = MockCapsuleRepository.sampleData()
+                self.capsules = seed
+                Self.writeToDisk(seed, at: fileURL)
+            }
+        } else {
+            self.storageURL = nil
+            if preloaded {
+                self.capsules = MockCapsuleRepository.sampleData()
+            }
         }
     }
     
@@ -20,6 +37,7 @@ public actor MockCapsuleRepository: CapsuleRepositoryProtocol {
         } else {
             capsules.insert(capsule, at: 0)
         }
+        persistIfNeeded()
     }
     
     public func updateCapsule(_ capsule: Capsule) async throws {
@@ -30,6 +48,7 @@ public actor MockCapsuleRepository: CapsuleRepositoryProtocol {
             throw NSError(domain: "TimeCapsule", code: 403, userInfo: [NSLocalizedDescriptionKey: "Modification window expired. Capsule is locked in time."])
         }
         capsules[index] = capsule
+        persistIfNeeded()
     }
     
     public func markCapsuleAsOpened(capsuleId: String, openedAt: Date = Date()) async throws {
@@ -38,10 +57,44 @@ public actor MockCapsuleRepository: CapsuleRepositoryProtocol {
         }
         capsules[index].isOpened = true
         capsules[index].openedAt = openedAt
+        persistIfNeeded()
     }
     
     public func deleteCapsule(capsuleId: String) async throws {
         capsules.removeAll { $0.id == capsuleId }
+        persistIfNeeded()
+    }
+    
+    // MARK: - Local JSON Persistence
+    private func persistIfNeeded() {
+        guard let url = storageURL else { return }
+        Self.writeToDisk(capsules, at: url)
+    }
+    
+    private static func defaultStorageURL() -> URL {
+        let fm = FileManager.default
+        let baseDir = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let appDir = baseDir.appendingPathComponent("TimeCapsule", isDirectory: true)
+        try? fm.createDirectory(at: appDir, withIntermediateDirectories: true)
+        return appDir.appendingPathComponent("capsules.json")
+    }
+    
+    private static func loadFromDisk(at url: URL) -> [Capsule]? {
+        guard FileManager.default.fileExists(atPath: url.path),
+              let data = try? Data(contentsOf: url) else {
+            return nil
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode([Capsule].self, from: data)
+    }
+    
+    private static func writeToDisk(_ capsules: [Capsule], at url: URL) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        guard let data = try? encoder.encode(capsules) else { return }
+        try? data.write(to: url, options: .atomic)
     }
     
     // MARK: - Sample Data

@@ -95,7 +95,7 @@ public struct DashboardView: View {
             }
             .sheet(isPresented: $isShowingCreateSheet) {
                 CreateCapsuleView(
-                    viewModel: CreateCapsuleViewModel(),
+                    repository: viewModel.repository,
                     userId: userId
                 ) {
                     Task {
@@ -104,7 +104,10 @@ public struct DashboardView: View {
                 }
             }
             .sheet(isPresented: $isShowingFutureSelfLetter) {
-                FutureSelfLetterView(userId: userId) {
+                FutureSelfLetterView(
+                    userId: userId,
+                    repository: viewModel.repository
+                ) {
                     Task {
                         await viewModel.loadCapsules(for: userId)
                     }
@@ -118,6 +121,35 @@ public struct DashboardView: View {
                     Task {
                         await viewModel.updateCapsule(updated)
                     }
+                }
+            }
+            .navigationDestination(for: String.self) { capsuleId in
+                if let liveCapsule = viewModel.capsule(withId: capsuleId) {
+                    CapsuleDetailView(
+                        capsule: liveCapsule,
+                        referenceDate: viewModel.referenceDate,
+                        onMarkOpened: {
+                            Task {
+                                await viewModel.markAsOpened(capsuleId: liveCapsule.id)
+                            }
+                        },
+                        onUpdate: { updated in
+                            Task {
+                                await viewModel.updateCapsule(updated)
+                            }
+                        },
+                        onDelete: {
+                            Task {
+                                await viewModel.deleteCapsule(liveCapsule)
+                            }
+                        }
+                    )
+                }
+            }
+            .onChange(of: isModalSheetPresented) { _, isPresented in
+                viewModel.isTimerPaused = isPresented
+                if !isPresented {
+                    viewModel.referenceDate = Date()
                 }
             }
             .overlay(alignment: .bottomTrailing) {
@@ -204,27 +236,7 @@ public struct DashboardView: View {
         ScrollView {
             LazyVStack(spacing: 16) {
                 ForEach(viewModel.filteredCapsules) { capsule in
-                    NavigationLink {
-                        CapsuleDetailView(
-                            capsule: capsule,
-                            referenceDate: viewModel.referenceDate,
-                            onMarkOpened: {
-                                Task {
-                                    await viewModel.markAsOpened(capsuleId: capsule.id)
-                                }
-                            },
-                            onUpdate: { updated in
-                                Task {
-                                    await viewModel.updateCapsule(updated)
-                                }
-                            },
-                            onDelete: {
-                                Task {
-                                    await viewModel.deleteCapsule(capsule)
-                                }
-                            }
-                        )
-                    } label: {
+                    NavigationLink(value: capsule.id) {
                         CapsuleCardView(
                             capsule: capsule,
                             referenceDate: viewModel.referenceDate
@@ -326,34 +338,38 @@ public struct DashboardView: View {
         .padding(.bottom, 24)
     }
     
+    private var isModalSheetPresented: Bool {
+        isShowingCreateSheet || isShowingFutureSelfLetter || editingCapsule != nil
+    }
+    
     private func count(for filter: CapsuleFilter) -> Int {
         switch filter {
-        case .all: return viewModel.capsules.count
+        case .unopened: return viewModel.unopenedCount
         case .ready: return viewModel.readyCount
         case .locked: return viewModel.lockedCount
-        case .opened: return viewModel.openedCount
+        case .archive: return viewModel.openedCount
         }
     }
     
     private var emptyStateTitle: String {
         switch viewModel.selectedFilter {
-        case .all: return "No Capsules Yet"
+        case .unopened: return "No Unopened Capsules"
         case .ready: return "No Capsules Ready to Open"
         case .locked: return "No Locked Capsules"
-        case .opened: return "No Unsealed Memories Yet"
+        case .archive: return "No Archived Memories Yet"
         }
     }
     
     private var emptyStateDescription: String {
         switch viewModel.selectedFilter {
-        case .all:
+        case .unopened:
             return "Write a letter to your future self, predict an outcome, or seal a private memory today."
         case .ready:
             return "When scheduled dates arrive, locked capsules will appear here ready to be unsealed."
         case .locked:
             return "Seal a new memory and choose a future unlock date."
-        case .opened:
-            return "Capsules that you have unsealed will be permanently preserved here in your timeline."
+        case .archive:
+            return "Capsules that you have unsealed will be permanently archived here and in your Timeline."
         }
     }
 }
